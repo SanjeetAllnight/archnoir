@@ -1,0 +1,26 @@
+# ARCHNOIR — Official Arch Linux Packages (pacman)
+# Core Compositor & Environment
+niri
+quickshell
+cava
+fuzzel
+ghostty
+fish
+starship
+fastfetch
+swaybg
+gtklock
+mako
+cliphist
+wl-clipboard
+grim
+pipewire
+wireplumber
+brightnessctl
+python-pillow
+polkit-gnome
+
+# Essential Fonts
+noto-fonts
+noto-fonts-cjk
+ttf-jetbrains-mono-nerd

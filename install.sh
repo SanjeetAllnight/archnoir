@@ -1,259 +1,189 @@
 #!/usr/bin/env bash
-# ==============================================================================
 # ARCHNOIR Dotfiles Installer
-# A clean, minimal, smoked-glass desktop setup for Arch Linux & Niri
-# ==============================================================================
+# Modular installer for Arch Linux & Niri desktop environment
 
 set -euo pipefail
-
-# Visual formatting
-BOLD='\033[1m'
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-YELLOW='\033[1;33m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
-
-info() { printf "${BLUE}[INFO]${NC} %s\n" "$*"; }
-success() { printf "${GREEN}[OK]${NC} %s\n" "$*"; }
-warn() { printf "${YELLOW}[WARN]${NC} %s\n" "$*"; }
-error() { printf "${RED}[ERR]${NC} %s\n" "$*"; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP_DIR="$HOME/.config/archnoir-backups/backup-$(date +%Y%m%d_%H%M%S)"
 
-# ------------------------------------------------------------------------------
-# Package Lists
-# ------------------------------------------------------------------------------
-CORE_PKGS=(
-    niri
-    quickshell
-    cava
-    fuzzel
-    ghostty
-    fish
-    starship
-    fastfetch
-    swaybg
-    mako
-    cliphist
-    wl-clipboard
-    grim
-    pipewire
-    wireplumber
-    brightnessctl
-    python-pillow
-    polkit-gnome
-    noto-fonts
-    ttf-jetbrains-mono-nerd
-)
+DRY_RUN=false
+NON_INTERACTIVE=false
 
-OPTIONAL_PKGS=(
-    gtklock
-    spotify
-    nautilus
-    brave-bin
-)
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run|--preview) DRY_RUN=true ;;
+        -y|--yes) NON_INTERACTIVE=true ;;
+    esac
+done
 
-# ------------------------------------------------------------------------------
-# Functions
-# ------------------------------------------------------------------------------
-print_banner() {
-    printf "\n${BOLD}${GREEN}"
-    cat << 'EOF'
-     ___    ____  ________  ___   ______  ________
-    /   |  / __ \/ ____/ / / / | / / __ \/  _/ __ \
-   / /| | / /_/ / /   / /_/ /  |/ / / / // // /_/ /
-  / ___ |/ _, _/ /___/ __  / /|  / /_/ // // _, _/ 
- /_/  |_/_/ |_|\____/_/ /_/_/ |_/\____/___/_/ |_|  
-EOF
-    printf "${NC}\n"
-    printf " Personal Arch Linux + Niri + Quickshell Desktop Setup\n\n"
-}
+log() { printf "[\033[1;34mINFO\033[0m] %s\n" "$*"; }
+ok()  { printf "[\033[1;32mOK\033[0m] %s\n" "$*"; }
+warn(){ printf "[\033[1;33mWARN\033[0m] %s\n" "$*"; }
+err() { printf "[\033[1;31mERR\033[0m] %s\n" "$*"; }
 
-check_environment() {
-    if [ "$EUID" -eq 0 ]; then
-        error "Please run this script as a normal user (not root)."
-        exit 1
-    fi
+if [ "$EUID" -eq 0 ]; then
+    err "Run installer as a standard user, not root."
+    exit 1
+fi
 
-    if ! command -v pacman >/dev/null 2>&1; then
-        error "pacman was not found. This installer is designed for Arch Linux."
-        exit 1
+if ! command -v pacman >/dev/null 2>&1; then
+    err "pacman not detected. This configuration targets Arch Linux."
+    exit 1
+fi
+
+backup_path() {
+    local target="$1"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+        if [ "$DRY_RUN" = true ]; then
+            log "[dry-run] Would backup: $target"
+            return
+        fi
+        mkdir -p "$BACKUP_DIR"
+        local rel="${target#"$HOME"/}"
+        local dest="$BACKUP_DIR/$rel"
+        mkdir -p "$(dirname "$dest")"
+        cp -a "$target" "$dest"
+        log "Backed up: $target -> $dest"
     fi
 }
 
-detect_aur_helper() {
-    if command -v yay >/dev/null 2>&1; then
-        echo "yay"
-    elif command -v paru >/dev/null 2>&1; then
-        echo "paru"
-    else
-        echo ""
+deploy_dir() {
+    local src="$1"
+    local dst="$2"
+    if [ ! -d "$src" ]; then return; fi
+
+    if [ "$DRY_RUN" = true ]; then
+        log "[dry-run] Would deploy: $src -> $dst"
+        return
     fi
+
+    backup_path "$dst"
+    mkdir -p "$(dirname "$dst")"
+    rm -rf "$dst"
+    cp -r "$src" "$dst"
+    ok "Deployed: $dst"
+}
+
+deploy_file() {
+    local src="$1"
+    local dst="$2"
+    if [ ! -f "$src" ]; then return; fi
+
+    if [ "$DRY_RUN" = true ]; then
+        log "[dry-run] Would deploy file: $src -> $dst"
+        return
+    fi
+
+    backup_path "$dst"
+    mkdir -p "$(dirname "$dst")"
+    cp "$src" "$dst"
+    ok "Deployed: $dst"
 }
 
 install_packages() {
-    info "Checking core packages..."
-    local to_install=()
-    for pkg in "${CORE_PKGS[@]}"; do
-        if ! pacman -Qi "$pkg" >/dev/null 2>&1; then
-            to_install+=("$pkg")
-        fi
-    done
+    local helper=""
+    if command -v yay >/dev/null 2>&1; then helper="yay";
+    elif command -v paru >/dev/null 2>&1; then helper="paru"; fi
 
-    local aur_helper
-    aur_helper="$(detect_aur_helper)"
-
-    if [ ${#to_install[@]} -gt 0 ]; then
-        info "Installing missing core packages: ${to_install[*]}"
-        if [ -n "$aur_helper" ]; then
-            "$aur_helper" -S --needed "${to_install[@]}"
-        else
-            sudo pacman -S --needed "${to_install[@]}"
-        fi
-        success "Core packages installed."
-    else
-        success "All core packages are already installed."
-    fi
-
-    # Optional packages prompt
-    read -r -p "Do you want to install optional packages (gtklock, spotify, nautilus, brave)? [y/N]: " opt_choice
-    case "$opt_choice" in
-        [yY]|[yY][eE][sS])
-            if [ -n "$aur_helper" ]; then
-                info "Installing optional packages via $aur_helper..."
-                "$aur_helper" -S --needed "${OPTIONAL_PKGS[@]}" || warn "Some optional packages could not be installed."
-            else
-                warn "AUR helper (yay/paru) not found. Skipping AUR optional packages."
+    local pacman_file="$SCRIPT_DIR/packages/pacman.txt"
+    if [ -f "$pacman_file" ]; then
+        mapfile -t core_pkgs < <(grep -vE '^\s*#|^\s*$' "$pacman_file")
+        local missing=()
+        for p in "${core_pkgs[@]}"; do
+            if ! pacman -Qi "$p" >/dev/null 2>&1; then
+                missing+=("$p")
             fi
-            ;;
-        *)
-            info "Skipping optional packages."
-            ;;
-    esac
-}
+        done
+        if [ ${#missing[@]} -gt 0 ]; then
+            log "Missing core packages: ${missing[*]}"
+            if [ "$DRY_RUN" = true ]; then
+                log "[dry-run] Would install: ${missing[*]}"
+            else
+                if [ -n "$helper" ]; then
+                    "$helper" -S --needed "${missing[@]}"
+                else
+                    sudo pacman -S --needed "${missing[@]}"
+                fi
+            fi
+        else
+            ok "All core packages are already present."
+        fi
+    fi
 
-backup_target() {
-    local target="$1"
-    if [ -e "$target" ] || [ -L "$target" ]; then
-        mkdir -p "$BACKUP_DIR"
-        local rel_path="${target#"$HOME"/}"
-        local dest="$BACKUP_DIR/$rel_path"
-        mkdir -p "$(dirname "$dest")"
-        cp -a "$target" "$dest"
-        info "Backed up $target -> $dest"
+    local aur_file="$SCRIPT_DIR/packages/aur.txt"
+    if [ -f "$aur_file" ] && [ -n "$helper" ]; then
+        mapfile -t aur_pkgs < <(grep -vE '^\s*#|^\s*$' "$aur_file")
+        if [ "$NON_INTERACTIVE" = false ]; then
+            read -r -p "Install optional packages (${aur_pkgs[*]})? [y/N]: " opt_ans
+        else
+            opt_ans="n"
+        fi
+        case "$opt_ans" in
+            [yY]*)
+                if [ "$DRY_RUN" = true ]; then
+                    log "[dry-run] Would install optional: ${aur_pkgs[*]}"
+                else
+                    "$helper" -S --needed "${aur_pkgs[@]}" || warn "Some optional packages failed to install."
+                fi
+                ;;
+        esac
     fi
 }
 
-deploy_configs() {
-    info "Deploying configurations..."
-    mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/Pictures/wallpapers"
+deploy_all() {
+    log "Deploying user configurations..."
+    deploy_dir "$SCRIPT_DIR/niri" "$HOME/.config/niri"
+    deploy_dir "$SCRIPT_DIR/quickshell" "$HOME/.config/quickshell"
+    deploy_dir "$SCRIPT_DIR/fuzzel" "$HOME/.config/fuzzel"
+    deploy_dir "$SCRIPT_DIR/ghostty" "$HOME/.config/ghostty"
+    deploy_dir "$SCRIPT_DIR/fish" "$HOME/.config/fish"
+    deploy_dir "$SCRIPT_DIR/fastfetch" "$HOME/.config/fastfetch"
+    deploy_dir "$SCRIPT_DIR/lockscreen" "$HOME/.config/gtklock"
 
-    local configs=(
-        "niri"
-        "quickshell"
-        "fuzzel"
-        "ghostty"
-        "fish"
-        "starship"
-        "fastfetch"
-        "gtklock"
-    )
-
-    for cfg in "${configs[@]}"; do
-        local src="$SCRIPT_DIR/config/$cfg"
-        local dst="$HOME/.config/$cfg"
-
-        if [ -d "$src" ]; then
-            backup_target "$dst"
-            rm -rf "$dst"
-            cp -r "$src" "$dst"
-            success "Deployed ~/.config/$cfg"
+    log "Deploying scripts..."
+    mkdir -p "$HOME/.local/bin"
+    for s in "$SCRIPT_DIR/scripts/"*; do
+        if [ -f "$s" ]; then
+            local fname
+            fname="$(basename "$s")"
+            deploy_file "$s" "$HOME/.local/bin/$fname"
+            if [ "$DRY_RUN" = false ]; then
+                chmod +x "$HOME/.local/bin/$fname"
+            fi
         fi
     done
 
-    # Deploy helper scripts
-    info "Deploying helper binaries to ~/.local/bin..."
-    for bin in "$SCRIPT_DIR/bin/"*; do
-        if [ -f "$bin" ]; then
-            local name
-            name="$(basename "$bin")"
-            local dst="$HOME/.local/bin/$name"
-            backup_target "$dst"
-            cp "$bin" "$dst"
-            chmod +x "$dst"
-            success "Deployed ~/.local/bin/$name"
-        fi
-    done
+    log "Deploying wallpaper..."
+    mkdir -p "$HOME/Pictures/wallpapers"
+    if [ -f "$SCRIPT_DIR/wallpapers/lucydark.png" ]; then
+        deploy_file "$SCRIPT_DIR/wallpapers/lucydark.png" "$HOME/Pictures/wallpapers/lucydark.png"
+    fi
 
-    # Ensure niri autostart is executable
-    if [ -f "$HOME/.config/niri/autostart.sh" ]; then
+    if [ "$DRY_RUN" = false ] && [ -f "$HOME/.config/niri/autostart.sh" ]; then
         chmod +x "$HOME/.config/niri/autostart.sh"
     fi
 
-    # Deploy default wallpaper
-    if [ -f "$SCRIPT_DIR/assets/wallpapers/lucydark.png" ]; then
-        local wall_dst="$HOME/Pictures/wallpapers/lucydark.png"
-        if [ ! -f "$wall_dst" ]; then
-            cp "$SCRIPT_DIR/assets/wallpapers/lucydark.png" "$wall_dst"
-            success "Copied default wallpaper to ~/Pictures/wallpapers/lucydark.png"
-        fi
-        # Set current wallpaper pointer if missing
-        mkdir -p "$HOME/.config/niri"
-        if [ ! -f "$HOME/.config/niri/current-wallpaper" ]; then
-            echo "$wall_dst" > "$HOME/.config/niri/current-wallpaper"
-        fi
-    fi
-
-    if [ -d "$BACKUP_DIR" ]; then
-        success "Previous configurations safely archived in: $BACKUP_DIR"
+    if [ "$DRY_RUN" = false ] && [ -d "$BACKUP_DIR" ]; then
+        ok "Safety backup created at: $BACKUP_DIR"
     fi
 }
 
-finish_message() {
-    printf "\n${GREEN}${BOLD}ARCHNOIR installation completed successfully!${NC}\n\n"
-    printf "Next steps:\n"
-    printf "  1. Launch or reload Niri (Mod+Shift+E to exit or log in from greetd/sddm).\n"
-    printf "  2. Quickshell ARCHNOIR HUD will start automatically.\n"
-    printf "  3. Press ${BOLD}F1${NC} to select a wallpaper with Fuzzel.\n"
-    printf "  4. Press ${BOLD}Mod+Return${NC} for Ghostty terminal.\n"
-    printf "  5. Press ${BOLD}Mod+Space${NC} for Fuzzel application launcher.\n"
-    printf "  6. Click the Spotify HUD widget to open Expanded Cinematic Mode.\n\n"
-}
-
-# ------------------------------------------------------------------------------
-# Entry Point
-# ------------------------------------------------------------------------------
 main() {
-    print_banner
-    check_environment
+    printf "\n=== ARCHNOIR System Installer ===\n\n"
+    if [ "$DRY_RUN" = true ]; then
+        warn "Running in preview / dry-run mode. No modifications will be made."
+    fi
 
-    echo "This script will deploy the ARCHNOIR dotfiles to your system."
-    echo "Existing configuration files will be automatically backed up."
-    echo ""
-    read -r -p "Proceed with installation? [y/N]: " confirm
-    case "$confirm" in
-        [yY]|[yY][eE][sS])
-            ;;
-        *)
-            warn "Installation aborted by user."
-            exit 0
-            ;;
-    esac
+    if [ "$NON_INTERACTIVE" = false ]; then
+        read -r -p "Install system packages? [y/N]: " pkg_ans
+        case "$pkg_ans" in
+            [yY]*) install_packages ;;
+        esac
+    fi
 
-    read -r -p "Install packages now? [y/N]: " install_pkgs_choice
-    case "$install_pkgs_choice" in
-        [yY]|[yY][eE][sS])
-            install_packages
-            ;;
-        *)
-            info "Skipping package installation."
-            ;;
-    esac
-
-    deploy_configs
-    finish_message
+    deploy_all
+    ok "Process completed successfully."
 }
 
 main "$@"

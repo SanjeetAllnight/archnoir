@@ -4,6 +4,8 @@ import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import "components"
+import "styles"
 
 Scope {
     id: root
