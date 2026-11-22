@@ -58,50 +58,57 @@ ARCHNOIR is designed around dark smoked glass surfaces, muted sage and teal acce
 
 ```
 archnoir/
-├── install.sh                  # Interactive idempotent installer with auto-backup
-├── assets/
-│   ├── wallpapers/             # Default wallpapers (lucydark.png)
-│   └── screenshots/            # Visual documentation
-├── config/
-│   ├── niri/                   # Compositor layout, keybinds, autostart, window rules
-│   │   ├── config.kdl
-│   │   ├── keybinds.kdl
-│   │   ├── window_rules.kdl
-│   │   ├── basicsettings.kdl
-│   │   └── autostart.sh
-│   ├── quickshell/             # ARCHNOIR Monolith HUD & OSDs
-│   │   ├── shell.qml           # Main shell window declarations
+├── niri/                       # Compositor layout, keybinds, autostart, window rules
+│   ├── config.kdl
+│   ├── keybinds.kdl
+│   ├── window_rules.kdl
+│   ├── basicsettings.kdl
+│   └── autostart.sh
+├── quickshell/                 # ARCHNOIR Monolith HUD & OSDs
+│   ├── shell.qml               # Main shell window declarations
+│   ├── components/             # Reusable UI widgets
 │   │   ├── SpotifyWidget.qml   # Dual-mode music player component
 │   │   ├── LyricsView.qml      # LRCLIB synchronized lyrics list & scrolling
 │   │   ├── CavaSpectrum.qml    # PipeWire spectrum visualizer (mini & 28-bar)
 │   │   ├── GlassPanel.qml      # Smoked glass container
 │   │   ├── HudButton.qml       # Transport button component
-│   │   ├── MetricBar.qml       # Telemetry progress bar
+│   │   └── MetricBar.qml       # Telemetry progress bar
+│   ├── services/
 │   │   └── cava.conf           # CAVA PipeWire configuration
-│   ├── fuzzel/
-│   │   └── fuzzel.ini          # Smoked glass launcher styling
-│   ├── ghostty/
-│   │   └── config              # Ghostty terminal styling
-│   ├── fish/
-│   │   ├── config.fish         # Fish shell config & aliases
-│   │   └── conf.d/             # Modular fish plugins (auto-ls, clock)
-│   ├── starship/
-│   │   └── starship.toml       # Custom starship prompt
-│   ├── fastfetch/
-│   │   ├── config.jsonc        # Boxed system fetch layout
-│   │   └── arch.txt            # Custom ASCII art
-│   └── gtklock/
-│       ├── config.ini          # Lockscreen configuration
-│       ├── style.css           # Glass lockscreen theme
-│       └── lock.sh             # Launch wrapper
-└── bin/                        # System & HUD helper utilities
-    ├── archnoir-volume         # PipeWire volume control + OSD trigger
-    ├── archnoir-brightness     # Backlight control + OSD trigger
-    ├── archnoir-media          # Spotify MPRIS media controller (play/seek/shuffle/loop)
-    ├── archnoir-lyrics         # LRCLIB lyrics parser & ambient color extractor
-    ├── set-wallpaper           # Interactive Fuzzel wallpaper switcher
-    ├── powermenu               # Shutdown/reboot/lock menu
-    └── ghostty-fastfetch       # Terminal launch wrapper
+│   └── styles/
+│       └── Theme.qml           # Palette, fonts, and dimensions
+├── fuzzel/
+│   └── fuzzel.ini              # Obsidian terminal launcher theme
+├── ghostty/
+│   └── config                  # Ghostty terminal styling
+├── fish/
+│   ├── config.fish             # Fish shell config & aliases
+│   ├── starship.toml           # Starship prompt configuration
+│   └── conf.d/                 # Modular fish plugins (auto-ls, clock)
+├── fastfetch/
+│   ├── config.jsonc            # Boxed system fetch layout
+│   └── arch.txt                # Custom ASCII art
+├── lockscreen/
+│   ├── config.ini              # Lockscreen configuration
+│   ├── style.css               # Glass lockscreen theme
+│   └── lock.sh                 # Launch wrapper
+├── wallpapers/
+│   └── lucydark.png            # Default wallpaper
+├── scripts/                    # System & HUD helper utilities
+│   ├── archnoir-volume         # PipeWire volume control + OSD trigger
+│   ├── archnoir-brightness     # Backlight control + OSD trigger
+│   ├── archnoir-media          # Spotify MPRIS media controller (play/seek/shuffle/loop)
+│   ├── archnoir-lyrics         # LRCLIB lyrics parser & ambient color extractor
+│   ├── set-wallpaper           # Interactive Fuzzel wallpaper switcher
+│   ├── powermenu               # Shutdown/reboot/lock menu
+│   └── ghostty-fastfetch       # Terminal launch wrapper
+├── packages/
+│   ├── pacman.txt              # Core official Arch dependencies
+│   └── aur.txt                 # Optional AUR enhancements
+├── assets/
+│   └── screenshots/            # Visual documentation
+├── install.sh                  # Interactive idempotent installer with auto-backup
+└── README.md                   # System documentation
 ```
 
 ---
