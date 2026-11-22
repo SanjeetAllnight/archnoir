@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+case "$1" in
+  up) wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0 ;;
+  down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1- ;;
+  mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+esac
+read -r level muted <<< "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print $2, ($3 == "[MUTED]" ? "true" : "false")}')" 
+percent=$(awk -v n="$level" 'BEGIN {printf "%d", n * 100 + 0.5}')
+qs ipc call archnoir-osd showVolume "$percent" "$muted" >/dev/null 2>&1

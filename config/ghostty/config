@@ -1,0 +1,17 @@
+# ARCHNOIR Ghostty Configuration
+command = /usr/bin/fish
+font-family = "Noto Sans Mono"
+font-size = 11
+
+# Window styling
+window-padding-x = 16
+window-padding-y = 16
+window-decoration = false
+background-opacity = 0.92
+background-blur = true
+
+# Behavior
+working-directory = inherit
+click-repeat-interval = 500
+gtk-single-instance = false
+auto-update-channel = tip

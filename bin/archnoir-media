@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+# Spotify's native MPRIS service is available whenever the desktop client is
+# running. Keep the media-key surface dependency-free and quiet when Spotify
+# is not active.
+set -u
+
+case "${1:-}" in
+  toggle)
+    busctl --user call org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player PlayPause >/dev/null 2>&1 || true
+    ;;
+  next)
+    busctl --user call org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player Next >/dev/null 2>&1 || true
+    ;;
+  previous)
+    busctl --user call org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player Previous >/dev/null 2>&1 || true
+    ;;
+  stop)
+    busctl --user call org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player Stop >/dev/null 2>&1 || true
+    ;;
+  seek)
+    target_sec="${2:-0}"
+    pos_us=$(awk "BEGIN {printf \"%.0f\", $target_sec * 1000000}")
+    track_id=$(busctl --user get-property org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata 2>/dev/null | grep -o '/com/spotify/track/[^"]*' | head -n 1)
+    if [ -n "$track_id" ]; then
+      busctl --user call org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+        org.mpris.MediaPlayer2.Player SetPosition ox "$track_id" "$pos_us" >/dev/null 2>&1 || true
+    fi
+    ;;
+  shuffle)
+    val="${2:-true}"
+    busctl --user set-property org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player Shuffle b "$val" >/dev/null 2>&1 || true
+    ;;
+  loop)
+    status="${2:-Playlist}"
+    busctl --user set-property org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player LoopStatus s "$status" >/dev/null 2>&1 || true
+    ;;
+  volume)
+    vol="${2:-1.0}"
+    busctl --user set-property org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 \
+      org.mpris.MediaPlayer2.Player Volume d "$vol" >/dev/null 2>&1 || true
+    ;;
+  *)
+    exit 0
+    ;;
+esac

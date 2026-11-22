@@ -1,0 +1,23 @@
+# Backups & temp files
+*.bak
+*.bak.*
+*.backup
+*~
+*.swp
+*.swo
+
+# Runtime state & logs
+*.log
+*.qslog
+current-wallpaper
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Secrets & tokens
+.env
+*.key
+*.pem
+*.token

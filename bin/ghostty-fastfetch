@@ -1,0 +1,2 @@
+#!/bin/sh
+exec ghostty -e fish -c 'fastfetch; exec fish'
