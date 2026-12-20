@@ -5,7 +5,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP_DIR="$HOME/.config/archnoir-backups/backup-$(date +%Y%m%d_%H%M%S)"
+BACKUP_DIR="$HOME/.config/archnoir-backups/backup-$(date +%Y%m%d_%H%M%S)-$$"
 
 DRY_RUN=false
 NON_INTERACTIVE=false
@@ -48,23 +48,6 @@ backup_path() {
     fi
 }
 
-deploy_dir() {
-    local src="$1"
-    local dst="$2"
-    if [ ! -d "$src" ]; then return; fi
-
-    if [ "$DRY_RUN" = true ]; then
-        log "[dry-run] Would deploy: $src -> $dst"
-        return
-    fi
-
-    backup_path "$dst"
-    mkdir -p "$(dirname "$dst")"
-    rm -rf "$dst"
-    cp -r "$src" "$dst"
-    ok "Deployed: $dst"
-}
-
 deploy_file() {
     local src="$1"
     local dst="$2"
@@ -77,7 +60,14 @@ deploy_file() {
 
     backup_path "$dst"
     mkdir -p "$(dirname "$dst")"
-    cp "$src" "$dst"
+    cp --remove-destination "$src" "$dst"
+    if grep -IqF '/home/sanjeet' "$dst" && [ "$HOME" != /home/sanjeet ]; then
+        python3 - "$dst" <<'PYTHON'
+import os, pathlib, sys
+path = pathlib.Path(sys.argv[1])
+path.write_bytes(path.read_bytes().replace(b'/home/sanjeet', os.fsencode(os.environ['HOME'])))
+PYTHON
+    fi
     ok "Deployed: $dst"
 }
 
@@ -91,6 +81,7 @@ install_packages() {
         mapfile -t core_pkgs < <(grep -vE '^\s*#|^\s*$' "$pacman_file")
         local missing=()
         for p in "${core_pkgs[@]}"; do
+            if [[ "$p" == niri ]] && pacman -Qq niri-git &>/dev/null; then continue; fi
             if ! pacman -Qi "$p" >/dev/null 2>&1; then
                 missing+=("$p")
             fi
@@ -131,41 +122,37 @@ install_packages() {
     fi
 }
 
+# Merge tracked files only, preserving unrelated user state such as GTK bookmarks.
+deploy_tree() {
+    local source="$SCRIPT_DIR/$1" destination="$2" file
+    while IFS= read -r -d '' file; do
+        deploy_file "$file" "$destination/${file#"$source"/}"
+    done < <(find "$source" -type f -print0)
+}
+
 deploy_all() {
-    log "Deploying user configurations..."
-    deploy_dir "$SCRIPT_DIR/niri" "$HOME/.config/niri"
-    deploy_dir "$SCRIPT_DIR/quickshell" "$HOME/.config/quickshell"
-    deploy_dir "$SCRIPT_DIR/fuzzel" "$HOME/.config/fuzzel"
-    deploy_dir "$SCRIPT_DIR/ghostty" "$HOME/.config/ghostty"
-    deploy_dir "$SCRIPT_DIR/fish" "$HOME/.config/fish"
-    deploy_dir "$SCRIPT_DIR/fastfetch" "$HOME/.config/fastfetch"
-    deploy_dir "$SCRIPT_DIR/lockscreen" "$HOME/.config/gtklock"
-
-    log "Deploying scripts..."
-    mkdir -p "$HOME/.local/bin"
-    for s in "$SCRIPT_DIR/scripts/"*; do
-        if [ -f "$s" ]; then
-            local fname
-            fname="$(basename "$s")"
-            deploy_file "$s" "$HOME/.local/bin/$fname"
-            if [ "$DRY_RUN" = false ]; then
-                chmod +x "$HOME/.local/bin/$fname"
-            fi
-        fi
+    local dir active state
+    for dir in niri quickshell fuzzel ghostty fish fastfetch starship mako matugen \
+               gtk-3.0 gtk-4.0 qt6ct environment.d xdg-desktop-portal wlogout \
+               bottom btop cava flameshot lazygit pomoru swappy tmux zed; do
+        deploy_tree "$dir" "$HOME/.config/$dir"
     done
-
-    log "Deploying wallpaper..."
-    mkdir -p "$HOME/Pictures/wallpapers"
-    if [ -f "$SCRIPT_DIR/wallpapers/lucydark.png" ]; then
-        deploy_file "$SCRIPT_DIR/wallpapers/lucydark.png" "$HOME/Pictures/wallpapers/lucydark.png"
+    deploy_file "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
+    deploy_tree lockscreen "$HOME/.config/niri-lock"
+    deploy_tree home "$HOME"
+    deploy_tree scripts "$HOME/.local/bin"
+    deploy_tree wallpapers "$HOME/Pictures/wallpapers"
+    active=$(<"$SCRIPT_DIR/active-wallpaper.txt")
+    state="$HOME/.config/niri/current-wallpaper"
+    if [[ "$active" == */* || ! -f "$SCRIPT_DIR/wallpapers/$active" ]]; then
+        err "Invalid wallpaper selection"
+        exit 1
     fi
-
-    if [ "$DRY_RUN" = false ] && [ -f "$HOME/.config/niri/autostart.sh" ]; then
-        chmod +x "$HOME/.config/niri/autostart.sh"
-    fi
-
-    if [ "$DRY_RUN" = false ] && [ -d "$BACKUP_DIR" ]; then
-        ok "Safety backup created at: $BACKUP_DIR"
+    backup_path "$state"
+    if [ "$DRY_RUN" = false ]; then
+        printf '%s\n' "$HOME/Pictures/wallpapers/$active" > "$state.tmp.$$"
+        mv -f "$state.tmp.$$" "$state"
+        if [ -d "$BACKUP_DIR" ]; then ok "Safety backup created at: $BACKUP_DIR"; fi
     fi
 }
 

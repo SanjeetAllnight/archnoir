@@ -25,10 +25,6 @@ case "$CHOICE" in
         niri msg action quit
         ;;
     *"Lock")
-        if command -v niri-lock >/dev/null 2>&1; then
-            niri-lock
-        else
-            gtklock --config "${XDG_CONFIG_HOME:-$HOME/.config}/gtklock/config.ini"
-        fi
+        niri-lock
         ;;
 esac

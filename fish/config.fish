@@ -101,3 +101,6 @@ if status is-interactive
 end
 set -gx TERM xterm-256color
 set -e GTK_THEME
+
+# opencode
+fish_add_path /home/sanjeet/.opencode/bin

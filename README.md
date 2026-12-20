@@ -2,6 +2,19 @@
 
 > A restrained, smoked-glass desktop environment for Arch Linux, powered by the [Niri](https://github.com/YaLTeR/niri) scrollable tiling window manager and a custom [Quickshell](https://quickshell.outfoxxed.me/) Monolith HUD.
 
+## Restore the current desktop
+
+The current setup uses a frosted clock, Quick Controls, pixel cats and a wallpaper picker. F1 opens the full wallpaper list. The clock dot opens recent wallpapers as you use them.
+
+1. Start with Arch Linux. Review `packages/explicit-native.txt` and `packages/explicit-foreign.txt` for the installed applications. `packages/versions.txt` records the full package inventory. Reinstall matching versions where available. This snapshot uses **niri-git** for blur and Quickshell 0.3.2. Install niri-git before running the installer to use it instead of stable niri.
+2. Clone this repository and run `./install.sh --dry-run --yes` to preview file deployment. Run `./install.sh` as your regular user to choose packages and restore files. The installer backs up replaced files under `~/.config/archnoir-backups/`, merges configs, adjusts home paths and restores the selected wallpaper. Use a fresh account for the closest match.
+3. Enable NetworkManager and Bluetooth with `sudo systemctl enable --now NetworkManager bluetooth`. Review `system/` before manually copying its keyd and SDDM files to the corresponding paths under `/etc`. They require matching hardware and the Sugar Candy theme.
+4. Log into Niri. Reconnect accounts and networks. Keep a separate encrypted backup of personal data, keys, application state and system partitions.
+
+## Earlier desktop reference
+
+The screenshots, layout, keybindings and music widget notes below document the previous desktop. Use the restore instructions above and the current [keybindings](niri/keybinds.kdl).
+
 ![Desktop Overview](assets/screenshots/desktop-overview.png)
 
 ---
@@ -110,33 +123,6 @@ archnoir/
 ├── install.sh                  # Interactive idempotent installer with auto-backup
 └── README.md                   # System documentation
 ```
-
----
-
-## ⚡ Installation
-
-### Prerequisites
-- Fresh or existing **Arch Linux** installation.
-- Working internet connection.
-- An AUR helper (`yay` or `paru`) is recommended for optional packages.
-
-### Quick Install
-
-```bash
-# Clone the repository
-git clone https://github.com/SanjeetAllnight/archnoir.git
-cd archnoir
-
-# Run the installer
-./install.sh
-```
-
-The installer will:
-1. Verify system prerequisites.
-2. Ask if you want to install core dependencies (`pacman`) and optional packages (`yay`/`paru`).
-3. Automatically back up existing configurations to `~/.config/archnoir-backups/`.
-4. Deploy all configuration files and helper scripts.
-5. Set permissions and default wallpapers.
 
 ---
 

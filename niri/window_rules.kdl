@@ -189,3 +189,30 @@ window-rule {
     clip-to-geometry true
 }
 
+
+// ChatGPT app: disable window transparency and background blur
+window-rule {
+    match app-id="brave-browser" title="^ChatGPT"
+    opacity 1.0
+    background-effect {
+        blur false
+    }
+}
+
+// ChatGPT app: disable window transparency and background blur
+window-rule {
+    match app-id="brave-browser" title="^ChatGPT"
+    opacity 1.0
+    background-effect {
+        blur false
+    }
+}
+
+// ChatGPT app: disable window transparency and background blur
+window-rule {
+    match app-id="brave-browser" title="^ChatGPT"
+    opacity 1.0
+    background-effect {
+        blur false
+    }
+}

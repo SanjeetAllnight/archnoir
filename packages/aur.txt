@@ -2,3 +2,6 @@
 spotify
 nautilus
 brave-bin
+niri-utils
+wlogout
+bibata-cursor-theme

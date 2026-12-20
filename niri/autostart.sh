@@ -1,8 +1,5 @@
 #!/bin/sh
 
-# Ensure user binaries are in PATH
-export PATH="$HOME/.local/bin:$PATH"
-
 # Cursor
 export XCURSOR_THEME="Bibata-Modern-Classic"
 export XCURSOR_SIZE=24

@@ -30,6 +30,7 @@ button:hover {
 }
 
 window {
+    background-image: url("file:///home/sanjeet/Pictures/wallpapers/forest_dark_winter.jpg");
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;

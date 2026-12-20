@@ -24,3 +24,16 @@ polkit-gnome
 noto-fonts
 noto-fonts-cjk
 ttf-jetbrains-mono-nerd
+matugen
+networkmanager
+network-manager-applet
+nm-connection-editor
+bluez
+bluez-utils
+blueman
+ttf-firacode-nerd
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+adw-gtk-theme
+papirus-icon-theme
+gnome-keyring
