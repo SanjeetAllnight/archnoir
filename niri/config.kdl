@@ -108,7 +108,6 @@ input {
 }
 overview{
   zoom 0.8
-  backdrop-color "#1e1e2e"
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -352,3 +351,4 @@ layer-rule {
         saturation 1.0
     }
 }
+include "archnoir.kdl"

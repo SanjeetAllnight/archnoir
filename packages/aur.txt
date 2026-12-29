@@ -1,6 +1,5 @@
 # ARCHNOIR — Optional AUR Packages (yay / paru)
 spotify
-nautilus
 brave-bin
 niri-utils
 wlogout

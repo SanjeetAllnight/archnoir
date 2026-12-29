@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source_dir="$HOME/.local/share/quickshell-lockscreen/themes_link"
+themes=(pixel-sakura pixel-coffee pixel-emerald pixel-munchlax pixel-night-city pixel-skyscrapers)
+files=(BackgroundVideo.qml Main.qml bg.mp4 font/PixelifySans-Bold.ttf metadata.desktop preview.jpg theme.conf)
+for theme in "${themes[@]}"; do
+    for file in "${files[@]}"; do
+        test -s "$source_dir/$theme/$file" || { echo "Missing $theme/$file" >&2; exit 1; }
+    done
+done
+sudo -v
+for theme in "${themes[@]}"; do
+    dest="/usr/share/sddm/themes/$theme"
+    sudo install -d -m 0755 "$dest" "$dest/font"
+    for file in "${files[@]}"; do
+        sudo install -m 0644 "$source_dir/$theme/$file" "$dest/$file"
+        cmp "$source_dir/$theme/$file" "$dest/$file"
+    done
+done
+config=/etc/sddm.conf.d/90-qylock.conf
+temp=$(mktemp)
+trap 'rm -f "$temp"' EXIT
+printf '[Theme]\nCurrent=pixel-sakura\n' > "$temp"
+sudo install -m 0644 "$temp" "$config"
+cmp "$temp" "$config"
+echo "Installed six SDDM themes. Sakura will appear at the next login."

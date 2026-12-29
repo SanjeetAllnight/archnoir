@@ -1,6 +1,6 @@
 antigravity
-antigravity-ide
 bibata-cursor-theme
+bkcrack
 brave-bin
 cbonsai
 colloid-gtk-theme-git
@@ -12,7 +12,6 @@ freesmlauncher-bin
 google-chrome
 grub-customizer
 localsend-bin
-niri-git
 niri-settings-git
 niri-utils
 onlyoffice-bin

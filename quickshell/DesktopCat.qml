@@ -26,6 +26,51 @@ Item {
     property int stride: 0
     property real mileage: 0
     property bool goingToBed: false
+    property CatActivity activity
+    property Firefly firefly
+    property double nextChase: 0
+    property double alertUntil: 0
+    property real paceOrigin: 0
+    readonly property bool dancing: pose === "sway"
+
+    function notify() {
+        alertUntil = Date.now() + 2850
+        playmate = null
+        // Approach the left edge of Mako's top-right notification.
+        goal = Qt.point(Math.max(span / 2, width - 274 - span * 0.33), span * 0.6)
+        enter("alert")
+    }
+
+    function react(now) {
+        if (!activity || !width || !height || now < alertUntil || now - seen < 2000) return
+        if (["crouch", "pounce", "inspect", "swat", "stalk"].includes(pose)) return
+        if (coat === "ginger" && activity.playing && clockRect.width > 0) {
+            if (!["perch", "sway"].includes(pose)) {
+                goal = Qt.point(clockRect.x + clockRect.width * 0.6, clockRect.y - span / 3)
+                enter("perch")
+            }
+        } else if (coat === "silver" && activity.busy) {
+            if (pose !== "pace") {
+                paceOrigin = centerX
+                enter("pace")
+            }
+        } else if (activity.idle) {
+            goingToBed = false
+            if (pose !== "sleep") enter("sleep")
+        } else if (pose === "sleep" && !goingToBed) {
+            nextChase = now + 2000 + Math.random() * 12000
+            enter("sit")
+        } else if (["pace", "perch", "sway", "alert", "paw"].includes(pose)) {
+            enter("sit")
+        } else if (firefly && now >= nextChase && availableForPlay(now)) {
+            nextChase = now + 19000 + Math.random() * 18000
+            enter("chase")
+        }
+    }
+    Timer {
+        interval: 650; repeat: true; running: cat.visible
+        onTriggered: cat.react(Date.now())
+    }
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(v, hi)) }
     // Check the full sprite footprint, including the tail and raised paws.
@@ -119,7 +164,7 @@ Item {
     Timer {
         interval: 32
         repeat: true
-        running: cat.visible && ["approach", "playSwat", "stalk", "swat", "crouch", "pounce", "inspect", "wander", "groom"].includes(cat.pose)
+        running: cat.visible && ["alert", "paw", "chase", "pace", "perch", "sway", "approach", "playSwat", "stalk", "swat", "crouch", "pounce", "inspect", "wander", "groom"].includes(cat.pose)
         property double previous: 0
         onRunningChanged: previous = Date.now()
         onTriggered: {
@@ -131,7 +176,45 @@ Item {
 
     function advance(now, dt) {
         const age = now - since
-        if (pose === "approach") {
+        if (pose === "paw") {
+            facingRight = true
+            stride = Math.floor(age / 145) % 2
+            if (now >= alertUntil) enter("sit")
+        } else if (pose === "sway") {
+            phase = Math.sin(age * Math.PI / 480)
+        } else if (["alert", "chase", "pace", "perch"].includes(pose)) {
+            if (pose === "chase") {
+                if (!firefly || age > 9000) { enter("sit"); return }
+                goal = Qt.point(firefly.px, firefly.py)
+            } else if (pose === "pace") {
+                goal = Qt.point(clamp(paceOrigin + (facingRight ? 1 : -1) * span * 1.6,
+                                      span / 2, width - span / 2), centerY)
+            }
+            const dx = goal.x - centerX, dy = goal.y - centerY
+            const distance = Math.hypot(dx, dy)
+            const reach = pose === "chase" ? span * 0.42 : 2
+            const speed = pose === "alert" ? Math.max(width, height) : chaseSpeed * (pose === "perch" ? 2 : 1.4)
+            const step = Math.min(distance - reach, speed * dt)
+            if (step > 0.2 && !moveTo(centerX + dx * step / distance, centerY + dy * step / distance)) {
+                // Walk around a companion blocking the route to the clock or notification.
+                if (pose === "pace") facingRight = !facingRight
+                else if (age < (pose === "alert" ? 1900 : 10000)) {
+                    if (!moveTo(centerX, centerY + step))
+                        moveTo(centerX + (dx > 0 ? -step : step), centerY)
+                } else enter(pose === "alert" ? "paw" : "sit")
+                return
+            }
+            if (step <= 0.2) {
+                if (pose === "pace") facingRight = !facingRight
+                else if (pose === "alert") enter("paw")
+                else if (pose === "perch") enter("sway")
+                else enter(distance < span ? "playSwat" : "sit")
+                return
+            }
+            facingRight = dx >= 0
+            mileage += step
+            stride = Math.floor(mileage / (span * 0.11)) % 2
+        } else if (pose === "approach") {
             approachFriend(dt, age)
         } else if (pose === "playSwat") {
             stride = Math.floor(age / 140 + (facingRight ? 0 : 1)) % 2
@@ -172,6 +255,7 @@ Item {
         interval: cat.pose === "sleep" ? 32000 : 8500
         running: cat.visible && (cat.pose === "sit" || cat.pose === "sleep")
         onTriggered: {
+            if (cat.activity?.idle) return
             if (Math.random() < 0.55 && cat.invite()) return
             if (Math.random() < 0.3) { cat.enter("groom"); return }
             cat.goingToBed = Math.random() < 0.42
@@ -188,7 +272,14 @@ Item {
         y: Math.round(cat.centerY - height / 2)
         scale: cat.span / width
         coat: cat.coat
-        pose: cat.pose === "approach" ? "stalk" : cat.pose === "playSwat" ? "swat" : cat.pose
+        rotation: cat.dancing ? cat.phase * 9 : 0
+        transformOrigin: Item.Center
+        pose: {
+            if (cat.dancing) return "sit"
+            if (["alert", "chase", "perch", "pace", "approach"].includes(cat.pose)) return "stalk"
+            if (["paw", "playSwat"].includes(cat.pose)) return "swat"
+            return cat.pose
+        }
         facingRight: cat.facingRight
         beat: cat.stride
         wiggle: cat.pose === "crouch" ? Math.round(2 * Math.sin(cat.phase * Math.PI * 2)) : 0

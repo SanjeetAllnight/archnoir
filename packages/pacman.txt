@@ -22,7 +22,6 @@ polkit-gnome
 
 # Essential Fonts
 noto-fonts
-noto-fonts-cjk
 ttf-jetbrains-mono-nerd
 matugen
 networkmanager
@@ -37,3 +36,25 @@ xdg-desktop-portal-gtk
 adw-gtk-theme
 papirus-icon-theme
 gnome-keyring
+curl
+python
+sddm
+qt6-declarative
+qt6-5compat
+qt6-svg
+qt6-multimedia
+qt6-multimedia-ffmpeg
+gst-plugins-base
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+qt6ct
+libnotify
+nautilus
+gpu-screen-recorder
+ffmpeg
+libpulse
+flameshot
+xwayland-satellite
+pipewire-audio
+pipewire-alsa

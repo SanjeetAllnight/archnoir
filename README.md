@@ -4,12 +4,28 @@
 
 ## Restore the current desktop
 
-The current setup uses a frosted clock, Quick Controls, pixel cats and a wallpaper picker. F1 opens the full wallpaper list. The clock dot opens recent wallpapers as you use them.
+This snapshot uses Niri 26.04, Quickshell 0.3.2 and a dark Matugen palette. F1 picks a wallpaper and the clock dot opens recent choices. Ghostty, Starship, Fuzzel, Mako, GTK, qt6ct, wlogout and the Niri overview follow the same colors. Windows use 80% opacity. The desktop includes Quick Controls, reactive cats and fireflies.
 
-1. Start with Arch Linux. Review `packages/explicit-native.txt` and `packages/explicit-foreign.txt` for the installed applications. `packages/versions.txt` records the full package inventory. Reinstall matching versions where available. This snapshot uses **niri-git** for blur and Quickshell 0.3.2. Install niri-git before running the installer to use it instead of stable niri.
-2. Clone this repository and run `./install.sh --dry-run --yes` to preview file deployment. Run `./install.sh` as your regular user to choose packages and restore files. The installer backs up replaced files under `~/.config/archnoir-backups/`, merges configs, adjusts home paths and restores the selected wallpaper. Use a fresh account for the closest match.
-3. Enable NetworkManager and Bluetooth with `sudo systemctl enable --now NetworkManager bluetooth`. Review `system/` before manually copying its keyd and SDDM files to the corresponding paths under `/etc`. They require matching hardware and the Sugar Candy theme.
-4. Log into Niri. Reconnect accounts and networks. Keep a separate encrypted backup of personal data, keys, application state and system partitions.
+On a fresh Arch installation, install Git and an AUR helper such as yay or paru. Run as your regular user with internet access.
+
+```sh
+git clone https://github.com/SanjeetAllnight/archnoir.git
+cd archnoir
+./install.sh --dry-run --yes --sddm
+./install.sh --sddm
+```
+
+Accept the desktop package prompts. The installer merges files, adjusts home paths, backs up replaced user files under `~/.config/archnoir-backups` and restores the selected wallpaper and recent palettes. Use `--yes` for files only when dependencies are installed. The optional `--sddm` step uses sudo to install all six pixel themes and select Sakura in `/etc/sddm.conf.d/90-qylock.conf`. It replaces matching system theme files. Omit it to configure just the desktop and session locker.
+
+The modified [Qylock](https://github.com/Darkkal44/qylock) wrapper uses the gtklock PAM service. The installer downloads the six theme directories from the revision in `quickshell-lockscreen/UPSTREAM` and verifies each file against `qylock-assets.sha256`. Super+Alt+L locks the session. Super+Alt+R toggles recording on eDP-1. Change the output in `~/.local/bin/lucid-record` for different hardware.
+
+On a fresh machine using SDDM, enable the services and reboot into Niri. Review `system/keyd/katana.conf` for your keyboard before installing the optional hardware mappings.
+
+```sh
+sudo systemctl enable NetworkManager bluetooth sddm
+```
+
+The desktop installer uses the current packages from Arch and the AUR. The full native and foreign package lists and recorded versions in `packages/` are for rebuilding additional applications. Keep private data, login credentials, browser profiles and AI models in a separate backup.
 
 ## Earlier desktop reference
 

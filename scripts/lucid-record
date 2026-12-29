@@ -1,0 +1,28 @@
+#!/bin/bash
+set -eu
+state="$XDG_RUNTIME_DIR/lucid-record"
+exec 9>"$state.lock"
+flock -n 9 || exit 0
+unit=lucid-screen-record.service
+alert() { notify-send -i camera-video "Screen Recorder" "$1" || true; }
+if systemctl --user is-active --quiet "$unit"; then
+  systemctl --user stop "$unit"
+  file=$(cat "$state")
+  if ffprobe -v error "$file"; then alert "Saved $file"; else alert "Could not verify $file"; fi
+  exit
+fi
+mkdir -p "$HOME/Videos/Recordings"
+file="$HOME/Videos/Recordings/Screen-$(date +%F_%H-%M-%S).mp4"
+echo "$file" > "$state"
+audio=()
+label="Silent"
+if pactl get-default-sink >/dev/null 2>&1; then
+  audio=(-a default_output)
+  label="Desktop audio"
+fi
+if systemd-run --user --quiet --collect --unit="$unit" -p KillSignal=SIGINT /usr/bin/gpu-screen-recorder -w eDP-1 -k h264 -encoder cpu -f 30 "${audio[@]}" -o "$file" && sleep 1 && systemctl --user is-active --quiet "$unit"; then
+  alert "$label recording started. Super+Alt+R to stop."
+else
+  alert "Recording failed. Check journalctl --user -u $unit"
+  exit 1
+fi

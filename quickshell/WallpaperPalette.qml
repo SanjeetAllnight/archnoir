@@ -79,7 +79,11 @@ Scope {
                 try {
                     const roles = JSON.parse(output.text).colors
                     const parsed = {}
-                    for (const role of ["primary", "secondary", "surface", "on_surface_variant"]) {
+                    for (const role of ["primary", "secondary", "tertiary", "surface",
+                                        "on_surface_variant", "on_surface", "on_primary", "error",
+                                        "primary_container", "on_primary_container", "outline",
+                                        "on_secondary_container", "on_tertiary_container",
+                                        "surface_container", "surface_container_high"]) {
                         const hex = roles[role].dark.color
                         if (!/^#[0-9a-f]{6}$/i.test(hex)) throw Error("Invalid " + role)
                         parsed[role] = hex
@@ -92,7 +96,7 @@ Scope {
             theme.colors = palette
             if (palette) {
                 recorder.pending = ["python3", theme.helper, "record", source, palette.primary,
-                                    palette.secondary, palette.surface]
+                                    palette.secondary, palette.surface, JSON.stringify(palette)]
                 recorder.recordLatest()
             }
             if (palette) console.info("Wallpaper accent", palette.primary, "for", source)

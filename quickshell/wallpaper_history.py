@@ -81,11 +81,23 @@ def main():
             apply(args[0])
         rows = entries()
         if command == "record":
-            path, *swatches = args
-            if Path(path).is_file() and state.read_text().rstrip("\n") == path and is_displayed(path):
+            path, *swatches = args[:4]
+            # F1 writes the selection just before starting the wallpaper process.
+            for _ in range(12):
+                if not Path(path).is_file() or not state.exists() or state.read_text().rstrip("\n") != path:
+                    return
+                if is_displayed(path):
+                    break
+                time.sleep(0.08)
+            else:
+                return
+            if state.read_text().rstrip("\n") == path:
                 rows = [dict(path=path, swatches=swatches)] + [r for r in rows if r["path"] != path]
                 rows = rows[:8]
                 replace(history, json.dumps(rows).encode())
+                if len(args) > 4:
+                    import desktop_palette
+                    desktop_palette.apply(json.loads(args[4]))
         print(json.dumps(rows))
 
 

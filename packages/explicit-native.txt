@@ -7,6 +7,7 @@ baobab
 base
 base-devel
 bash-completion
+binwalk
 blueman
 bluetui
 bluez-utils
@@ -37,10 +38,12 @@ fnm
 fuzzel
 gammastep
 gdu
+ghidra
 ghostty
 git
 github-cli
 gnome-keyring
+gobuster
 gpu-screen-recorder
 grilo-plugins
 grim
@@ -59,6 +62,7 @@ gvfs-nfs
 gvfs-onedrive
 gvfs-smb
 gvfs-wsdd
+hashcat
 intel-ucode
 iw
 jdk-openjdk
@@ -84,6 +88,8 @@ ncdu
 neovim
 network-manager-applet
 networkmanager
+niri
+nmap
 nodejs
 noto-fonts
 noto-fonts-emoji
@@ -104,6 +110,7 @@ os-prober
 pacman-contrib
 papirus-icon-theme
 pavucontrol
+perl-image-exiftool
 pfetch-rs
 pipewire-alsa
 polkit-gnome
@@ -118,6 +125,7 @@ python-pyqt6
 python-virtualenv
 qbittorrent
 qca-qt6
+qpdf
 qt5ct
 qt6-multimedia-ffmpeg
 qt6-speech
@@ -133,9 +141,11 @@ rtkit
 sassc
 satty
 sddm
+sleuthkit
 slurp
 smartmontools
 snapshot
+speedtest-cli
 spotify-player
 starship
 strace
@@ -147,6 +157,7 @@ tailscale
 tecla
 tig
 timeshift
+tinyxxd
 tldr
 tmux
 tree
@@ -166,8 +177,8 @@ vulkan-intel
 vulkan-tools
 wayland-protocols
 wayland-utils
-wf-recorder
 wget
+wireshark-qt
 wl-clipboard
 wlsunset
 xdg-desktop-portal-gnome

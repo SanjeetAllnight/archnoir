@@ -1,3 +1,4 @@
+palette = "archnoir"
 ## ░█▀▀░▀█▀░█▀█░█▀▄░█▀▀░█░█░▀█▀░█▀█
 ## ░▀▀█░░█░░█▀█░█▀▄░▀▀█░█▀█░░█░░█▀▀
 ## ░▀▀▀░░▀░░▀░▀░▀░▀░▀▀▀░▀░▀░▀▀▀░▀░░
@@ -43,13 +44,13 @@ add_newline = true
 # Second param
 [hostname]
 ssh_only = true
-format = "[](fg:#252525 bg:none)[█](fg:#E8E3E3 bg:#252525)[$ssh_symbol$hostname](bold bg:#E8E3E3)[](fg:#E8E3E3 bg:none) "
+format = "[](fg:panel bg:none)[█](fg:text bg:panel)[$ssh_symbol$hostname](bold bg:text)[](fg:text bg:none) "
 disabled = false
 
 # Third param
 [directory]
-format = "[](fg:#252525 bg:none)[$path]($style)[█](fg:#232526 bg:#232526)[](fg:#6791C9 bg:#252525)[ ](fg:#252525 bg:#6791C9)[](fg:#6791C9 bg:none)"
-style = "fg:#E8E3E3 bg:#252525 bold"
+format = "[](fg:panel bg:none)[$path]($style)[█](fg:panel bg:panel)[](fg:accent bg:panel)[ ](fg:panel bg:accent)[](fg:accent bg:none)"
+style = "fg:text bg:panel bold"
 truncation_length = 3
 truncate_to_repo = false
 read_only = " "
@@ -57,8 +58,8 @@ read_only = " "
 ## SECOND LINE/ROW: Prompt
 # Prompt: param 2 └─
 [character]
-success_symbol = "[❯](#6791C9 bold)"
-error_symbol = "[❯](#B66467 bold)"
+success_symbol = "[❯](accent bold)"
+error_symbol = "[❯](danger bold)"
 
 [line_break]
 disabled = false
@@ -69,19 +70,19 @@ style = 'bold green'
 
 [cmd_duration]
 min_time = 1
-format = "[](fg:#252525 bg:none)[$duration]($style)[](fg:#252525 bg:#252525)[](fg:#C397D8 bg:#252525)[󱑂 ](fg:#252525 bg:#C397D8)[](fg:#C397D8 bg:none)"
+format = "[](fg:panel bg:none)[$duration]($style)[](fg:panel bg:panel)[](fg:third bg:panel)[󱑂 ](fg:panel bg:third)[](fg:third bg:none)"
 disabled = false
-style = "fg:#E8E3E3 bg:#252525 bold"
+style = "fg:text bg:panel bold"
 
 
 [git_branch]
-format = "[](fg:#252525 bg:none)[$branch]($style)[](fg:#252525 bg:#252525)[](fg:#81C19B bg:#252525)[](fg:#252525 bg:#81C19B)[](fg:#81C19B bg:none) "
-style = "fg:#E8E3E3 bg:#252525"
+format = "[](fg:panel bg:none)[$branch]($style)[](fg:panel bg:panel)[](fg:secondary bg:panel)[](fg:panel bg:secondary)[](fg:secondary bg:none) "
+style = "fg:text bg:panel"
 symbol = " "
 
 [git_status]
-format = "[](fg:#252525 bg:none)[$all_status$ahead_behind]($style)[](fg:#252525 bg:#252525)[](fg:#6791C9 bg:#252525)[ ](fg:#252525 bg:#6791C9)[](fg:#6791C9 bg:none) "
-style = "fg:#E8E3E3 bg:#252525"
+format = "[](fg:panel bg:none)[$all_status$ahead_behind]($style)[](fg:panel bg:panel)[](fg:accent bg:panel)[ ](fg:panel bg:accent)[](fg:accent bg:none) "
+style = "fg:text bg:panel"
 conflicted = "="
 ahead = "⇡${count}"
 behind = "⇣${count}"
@@ -215,3 +216,11 @@ disabled = true
 
 [lua]
 disabled = true
+
+[palettes.archnoir]
+panel = "#322826"
+text = "#f1dfdc"
+accent = "#ffb4a8"
+secondary = "#e7bdb6"
+third = "#dec48c"
+danger = "#ffb4ab"

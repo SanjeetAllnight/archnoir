@@ -9,10 +9,12 @@ BACKUP_DIR="$HOME/.config/archnoir-backups/backup-$(date +%Y%m%d_%H%M%S)-$$"
 
 DRY_RUN=false
 NON_INTERACTIVE=false
+INSTALL_SDDM=false
 
 for arg in "$@"; do
     case "$arg" in
         --dry-run|--preview) DRY_RUN=true ;;
+        --sddm) INSTALL_SDDM=true ;;
         -y|--yes) NON_INTERACTIVE=true ;;
     esac
 done
@@ -51,7 +53,10 @@ backup_path() {
 deploy_file() {
     local src="$1"
     local dst="$2"
-    if [ ! -f "$src" ]; then return; fi
+    if [ ! -f "$src" ] && [ ! -L "$src" ]; then
+        err "Missing $src"
+        exit 1
+    fi
 
     if [ "$DRY_RUN" = true ]; then
         log "[dry-run] Would deploy file: $src -> $dst"
@@ -60,6 +65,10 @@ deploy_file() {
 
     backup_path "$dst"
     mkdir -p "$(dirname "$dst")"
+    if [ -L "$src" ]; then
+        cp -PT --remove-destination "$src" "$dst"
+        return
+    fi
     cp --remove-destination "$src" "$dst"
     if grep -IqF '/home/sanjeet' "$dst" && [ "$HOME" != /home/sanjeet ]; then
         python3 - "$dst" <<'PYTHON'
@@ -127,11 +136,47 @@ deploy_tree() {
     local source="$SCRIPT_DIR/$1" destination="$2" file
     while IFS= read -r -d '' file; do
         deploy_file "$file" "$destination/${file#"$source"/}"
-    done < <(find "$source" -type f -print0)
+    done < <(find "$source" \( -type f -o -type l \) ! -name '*.pyc' -print0)
+}
+
+# Fetch the exact upstream pixel themes before changing any desktop files.
+prepare_themes() {
+    local revision digest relative file
+    revision=$(sed -n '2p' "$SCRIPT_DIR/quickshell-lockscreen/UPSTREAM")
+    [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || exit 1
+    THEME_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/archnoir/qylock/$revision"
+    if [ "$DRY_RUN" = true ]; then
+        log "Would fetch and verify Qylock themes at $revision"
+        return
+    fi
+    while read -r digest relative; do
+        file="$THEME_CACHE/$relative"
+        if [[ -f "$file" && $(sha256sum < "$file") == "$digest  -" ]]; then
+            continue
+        fi
+        mkdir -p "$(dirname "$file")"
+        curl -fsSL --retry 3 "https://raw.githubusercontent.com/Darkkal44/qylock/$revision/themes/$relative" -o "$file.part.$$"
+        if [[ $(sha256sum < "$file.part.$$") != "$digest  -" ]]; then
+            rm -f "$file.part.$$"
+            err "Checksum mismatch for $relative"
+            exit 1
+        fi
+        mv -f "$file.part.$$" "$file"
+    done < "$SCRIPT_DIR/qylock-assets.sha256"
 }
 
 deploy_all() {
-    local dir active state
+    local dir active state digest relative
+    local locker="$HOME/.local/share/quickshell-lockscreen"
+    prepare_themes
+    deploy_tree quickshell-lockscreen "$locker"
+    deploy_tree qylock "$HOME/.config/qylock"
+    if [ "$DRY_RUN" = false ]; then
+        while read -r digest relative; do
+            deploy_file "$THEME_CACHE/$relative" "$locker/themes_link/$relative"
+        done < "$SCRIPT_DIR/qylock-assets.sha256"
+    fi
+    deploy_file "$SCRIPT_DIR/state/wallpapers.json" "$HOME/.local/state/archnoir/wallpapers.json"
     for dir in niri quickshell fuzzel ghostty fish fastfetch starship mako matugen \
                gtk-3.0 gtk-4.0 qt6ct environment.d xdg-desktop-portal wlogout \
                bottom btop cava flameshot lazygit pomoru swappy tmux zed; do
@@ -170,6 +215,13 @@ main() {
     fi
 
     deploy_all
+    if [ "$INSTALL_SDDM" = true ]; then
+        if [ "$DRY_RUN" = true ]; then
+            log "Would install six SDDM themes and select Sakura"
+        else
+            "$HOME/.local/bin/qylock-install-sddm"
+        fi
+    fi
     ok "Process completed successfully."
 }
 

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dir="$HOME/.local/share/quickshell-lockscreen"
+theme=$(cat "$HOME/.config/qylock/theme" 2>/dev/null || printf pixel-sakura)
+if [[ $# -gt 0 ]]; then theme=$1; fi
+case "$theme" in
+    pixel-sakura|pixel-coffee|pixel-emerald|pixel-munchlax|pixel-night-city|pixel-skyscrapers) ;;
+    *) printf 'Unknown installed theme: %s\n' "$theme" >&2; exit 1 ;;
+esac
+export QS_THEME="$theme"
+export QS_THEME_PATH="$dir/themes_link/$theme"
+export QML2_IMPORT_PATH="$dir/imports${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+export QML_IMPORT_PATH="$dir/imports${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+export QML_XHR_ALLOW_FILE_READ=1
+export QS_TESTING=0 XDG_SESSION_TYPE=wayland
+if [[ -z ${WAYLAND_DISPLAY:-} ]]; then
+    printf 'qylock requires a Wayland session.\n' >&2
+    exit 1
+fi
+exec qs -n -p "$dir/lock_shell.qml"

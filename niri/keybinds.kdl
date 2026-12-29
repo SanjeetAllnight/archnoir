@@ -1,6 +1,7 @@
 // keybinds managed by niri-settings. Consider moving existing binds here.
 
 binds {
+    Mod+Alt+R repeat=false hotkey-overlay-title="Start or stop screen recording" { spawn "/home/sanjeet/.local/bin/lucid-record"; }
     F1 { spawn "/home/sanjeet/.local/bin/set-wallpaper"; }
     Mod+S { spawn "spotify"; }
     // Keys consist of modifiers separated by + signs, followed by an XKB key name
@@ -225,6 +226,7 @@ binds {
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
     Mod+P { spawn "/home/sanjeet/.local/bin/powermenu"; }
+    Mod+Alt+L hotkey-overlay-title="Lock Screen (Qylock)" { spawn "/home/sanjeet/.local/bin/qylock"; }
     // Expand the focused column to space not taken up by other fully visible columns.
     // Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }

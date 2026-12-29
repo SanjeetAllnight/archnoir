@@ -139,7 +139,7 @@ Scope {
                         Text { text: "//"; color: root.ash; font.family: root.mono; font.pixelSize: 11 }
                         Text { text: "MONOLITH"; color: root.fog; font.family: root.mono; font.pixelSize: 11; font.letterSpacing: 1.5 }
                     }
-                    Rectangle { width: parent.width; height: 1; color: "#35403B" }
+                    Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.sage, 0.21) }
                     Row {
                         spacing: 2
                         Text { text: root.clockTime.slice(0, 2); color: root.ivory; font.family: root.display; font.pixelSize: 68; font.weight: Font.Light }
@@ -147,11 +147,11 @@ Scope {
                         Text { text: root.clockTime.slice(3); color: root.ivory; font.family: root.display; font.pixelSize: 68; font.weight: Font.Light }
                     }
                     Text { text: root.clockDate; color: root.fog; font.family: root.mono; font.pixelSize: 12; font.letterSpacing: 1.5 }
-                    Rectangle { width: parent.width; height: 1; color: "#35403B" }
+                    Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.sage, 0.21) }
                     Row {
                         spacing: 10
                         Text { text: "LOCAL TIME"; color: root.ash; font.family: root.mono; font.pixelSize: 10; font.letterSpacing: 1.1 }
-                        Rectangle { width: 1; height: 13; color: "#46514B" }
+                        Rectangle { width: 1; height: 13; color: wallpaperTheme.border }
                         Text { text: "IST  ·  UTC +5:30"; color: root.sage; font.family: root.mono; font.pixelSize: 10; font.letterSpacing: 1.1 }
                     }
                 }
@@ -187,6 +187,11 @@ Scope {
         }
     }
 
+    CatActivity { id: catActivity }
+    IpcHandler {
+        target: "archnoir-cats"
+        function notify(): void { companionB.notify() }
+    }
     PanelWindow {
         id: catWindow
         readonly property rect controlsRect: bounds(controlWindows.instances.find(w => w.screen === screen))
@@ -231,14 +236,25 @@ Scope {
             if (!panel || panel.screen !== screen) return Qt.rect(0, 0, 0, 0)
             return Qt.rect(panel.margins.left, panel.margins.top, panel.width, panel.height)
         }
+        Repeater {
+            id: flies
+            model: 3
+            Firefly { accent: wallpaperTheme.accent; visible: !catActivity.idle }
+        }
         DesktopCat {
             id: tabby
+            activity: catActivity
+            firefly: flies.count > 0 ? flies.itemAt(0) : null
+            nextChase: Date.now() + 6000
             companions: [companionA, companionB]
             anchors.fill: parent
             clockRect: catWindow.bounds(clocks.instances.find(w => w.screen === catWindow.screen))
         }
         DesktopCat {
             id: companionA
+            activity: catActivity
+            firefly: flies.count > 1 ? flies.itemAt(1) : null
+            nextChase: Date.now() + 11000
             companions: [tabby, companionB]
             coat: "silver"
             anchors.fill: parent
@@ -248,6 +264,9 @@ Scope {
         }
         DesktopCat {
             id: companionB
+            activity: catActivity
+            firefly: flies.count > 2 ? flies.itemAt(2) : null
+            nextChase: Date.now() + 16000
             companions: [tabby, companionA]
             coat: "tuxedo"
             anchors.fill: parent
@@ -276,14 +295,14 @@ Scope {
 
         GlassPanel {
             anchors.fill: parent; y: root.osdSlide; opacity: root.osdOpacity
-            panelColor: "#E0121715"; panelBorder: "#66C9C4B7"
+            panelColor: Qt.alpha(wallpaperTheme.surface, 0.90); panelBorder: wallpaperTheme.border
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             Row {
                 anchors.fill: parent; anchors.margins: 15; spacing: 13
-                Text { width: 20; text: root.osdType === "brightness" ? "☼" : (root.osdMuted ? "×" : "◖"); color: "#A9BC91"; font.family: root.sans; font.pixelSize: 20; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                Text { width: 20; text: root.osdType === "brightness" ? "☼" : (root.osdMuted ? "×" : "◖"); color: root.sage; font.family: root.sans; font.pixelSize: 20; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 Text { text: root.osdType === "brightness" ? "BRIGHTNESS" : (root.osdMuted ? "MUTED" : "VOLUME"); color: root.fog; font.family: root.mono; font.pixelSize: 11; font.letterSpacing: 1.3; anchors.verticalCenter: parent.verticalCenter }
-                MetricBar { width: 124; height: 6; value: root.osdMuted ? 0 : root.osdLevel / 100; anchors.verticalCenter: parent.verticalCenter }
+                MetricBar { activeColor: root.sage; inactiveColor: Qt.alpha(root.ash, 0.24); width: 124; height: 6; value: root.osdMuted ? 0 : root.osdLevel / 100; anchors.verticalCenter: parent.verticalCenter }
                 Text { text: root.osdLevel + "%"; color: root.ivory; font.family: root.mono; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
             }
         }

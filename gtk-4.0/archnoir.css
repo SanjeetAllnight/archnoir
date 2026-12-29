@@ -1,0 +1,13 @@
+:root {
+    --accent-color: #ffb4a8;
+    --accent-bg-color: #ffb4a8;
+    --accent-fg-color: #561e17;
+    --window-bg-color: #1a1110;
+    --window-fg-color: #f1dfdc;
+    --view-bg-color: #1a1110;
+    --view-fg-color: #f1dfdc;
+    --headerbar-bg-color: #271d1c;
+    --headerbar-fg-color: #f1dfdc;
+    --popover-bg-color: #322826;
+    --popover-fg-color: #f1dfdc;
+}
