@@ -1,10 +1,40 @@
-# ARCHNOIR
+![Archnoir — Arch Linux, Niri and Quickshell](assets/showcase/archnoir.png)
 
-> A restrained, smoked-glass desktop environment for Arch Linux, powered by the [Niri](https://github.com/YaLTeR/niri) scrollable tiling window manager and a custom [Quickshell](https://quickshell.outfoxxed.me/) Monolith HUD.
+<p align="center">
+  <a href="#gallery">Gallery</a> &nbsp; · &nbsp;
+  <a href="#the-cats">The cats</a> &nbsp; · &nbsp;
+  <a href="#install">Install</a> &nbsp; · &nbsp;
+  <a href="#shortcuts">Shortcuts</a> &nbsp; · &nbsp;
+  <a href="#inside-archnoir">Inside Archnoir</a>
+</p>
 
-## Restore the current desktop
+**Archnoir** is my Arch Linux desktop built around [Niri](https://github.com/YaLTeR/niri) and [Quickshell](https://quickshell.outfoxxed.me/). A frosted clock and quick controls sit on the left. The rest belongs to the wallpaper and three wandering pixel cats.
 
-This snapshot uses Niri 26.04, Quickshell 0.3.2 and a dark Matugen palette. F1 picks a wallpaper and the clock dot opens recent choices. Ghostty, Starship, Fuzzel, Mako, GTK, qt6ct, wlogout and the Niri overview follow the same colors. Windows use 80% opacity. The desktop includes Quick Controls, reactive cats and fireflies.
+[![Autumn forest with the Monolith clock, quick controls and three cats](assets/showcase/autumn.webp)](assets/showcase/autumn.webp)
+
+## Gallery
+
+Press **F1** to choose a wallpaper or click the dot beside **ARCHNOIR** to revisit a recent palette. Matugen samples the image and Quickshell carries the colors through to the terminal, launcher, notifications and window accents.
+
+| [Moonlit forest](wallpapers/78425.jpg) · `#C6BFFF` | [Green room](wallpapers/forestgirl.png) · `#93D5AA` |
+|:---:|:---:|
+| [![Moonlit treehouse and lavender controls](assets/showcase/night.webp)](assets/showcase/night.webp) | [![Fuzzel with a mint selection against a green room](assets/showcase/grove.webp)](assets/showcase/grove.webp) |
+| [Winter](wallpapers/forest_dark_winter.jpg) · `#C1C1FF` | [Autumn](wallpapers/387367.jpg) · `#FFB4A8` |
+| [![Recent wallpapers with thumbnail and swatches](assets/showcase/winter.webp)](assets/showcase/winter.webp) | [![Coral accents against red foliage](assets/showcase/autumn.webp)](assets/showcase/autumn.webp) |
+
+*Open a screenshot for the full 1920 × 1080 view. Captured in an isolated Niri session with sample connection labels and slider values.*
+
+## The cats
+
+![A tuxedo cat reaches for a Mako notification](assets/showcase/cat.gif)
+
+The tuxedo cat paws at notifications. The ginger cat sways by the clock when music plays, and the silver cat paces when the CPU gets busy. Leave them alone and they chase fireflies before settling down for a nap.
+
+[Sprite artwork](quickshell/CatSprite.qml) · [Movement](quickshell/DesktopCat.qml) · [System activity](quickshell/CatActivity.qml) · [Fireflies](quickshell/Firefly.qml)
+
+## Install
+
+This snapshot uses Niri 26.04 and Quickshell 0.3.2. Review [install.sh](install.sh) and the [package lists](packages/) first. The first installer command previews changes. The second installs the desktop and sets Sakura as the SDDM login theme. **Omit `--sddm` to keep your existing login screen.**
 
 On a fresh Arch installation, install Git and an AUR helper such as yay or paru. Run as your regular user with internet access.
 
@@ -27,186 +57,30 @@ sudo systemctl enable NetworkManager bluetooth sddm
 
 The desktop installer uses the current packages from Arch and the AUR. The full native and foreign package lists and recorded versions in `packages/` are for rebuilding additional applications. Keep private data, login credentials, browser profiles and AI models in a separate backup.
 
-## Earlier desktop reference
+## Shortcuts
 
-The screenshots, layout, keybindings and music widget notes below document the previous desktop. Use the restore instructions above and the current [keybindings](niri/keybinds.kdl).
+| Keys | Action |
+|---|---|
+| `Super + Return` | Open Ghostty with Fastfetch and Fish |
+| `Super + Space` | Launch an application with Fuzzel |
+| `F1` | Choose a wallpaper from `~/Pictures/wallpapers` |
+| `Super + O` | Toggle the workspace overview |
+| `Super + H / L` | Focus the previous or next column |
+| `Super + ↑ / ↓` | Switch workspaces |
+| `Super + Alt + L` | Lock with Qylock |
+| `Super + Alt + R` | Start or stop recording |
+| `Super + Shift + /` | Show the Niri shortcuts overlay |
 
-![Desktop Overview](assets/screenshots/desktop-overview.png)
+[All keyboard bindings](niri/keybinds.kdl)
 
----
+## Inside Archnoir
 
-## ✦ Aesthetic & Philosophy
+| Area | Where to start |
+|---|---|
+| Desktop | [Clock and overlays](quickshell/shell.qml) · [Frosted panels](quickshell/GlassPanel.qml) · [80% window opacity](niri/window_rules.kdl) |
+| Quick controls | [Volume and brightness](quickshell/QuickControls.qml) · [Wi-Fi and Bluetooth](quickshell/ConnectionMenu.qml) |
+| Wallpaper | [Setter](scripts/set-wallpaper) · [Palette](quickshell/WallpaperPalette.qml) · [History](quickshell/wallpaper_history.py) · [Application colors](quickshell/desktop_palette.py) |
+| Terminal | [Ghostty](ghostty/) · [Fish](fish/) · [Starship](starship/) · [Fastfetch](fastfetch/) |
+| Session | [Autostart](niri/autostart.sh) · [Fuzzel](fuzzel/) · [Mako](mako/) · [Qylock](scripts/qylock) |
 
-ARCHNOIR is designed around dark smoked glass surfaces, muted sage and teal accents, Cormorant/Noto typography, and crisp stillness rather than intrusive motion.
-
-- **Monolith Column**: A unified left-rail information deck (Clock, Hardware Telemetry, and Spotify Player) living as transparent layer surfaces beneath active windows.
-- **Cinematic Music HUD**: An interactive Spotify widget with dual modes:
-  - **Compact Monolith**: Minimal artwork, controls, progress, and a subtle mini audio spectrum.
-  - **Expanded Cinematic**: 160px artwork with dynamic ambient halo glow, real-time LRCLIB synchronized lyrics (with auto-scroll & click-to-seek), and a 28-bar PipeWire CAVA spectrum visualizer.
-- **Scrollable Tiling**: Driven by Niri's infinite horizontal ribbon workflow.
-- **Zero-Friction Audio & Brightness OSDs**: Hardware volume and brightness keys report instant glass feedback via Quickshell IPC.
-
----
-
-## 📸 Screenshots
-
-| Expanded Cinematic Mode (LRCLIB Lyrics) | Compact Monolith HUD |
-|:---:|:---:|
-| ![Cinematic Lyrics](assets/screenshots/cinematic-lyrics.png) | ![Compact HUD](assets/screenshots/compact-hud.png) |
-
----
-
-## 📦 Components & Architecture
-
-### Essential Components
-| Component | Implementation | Role |
-|:---|:---|:---|
-| **Window Manager** | `niri` | Infinite scrollable Wayland tiling compositor |
-| **HUD & OSDs** | `quickshell` | Monolith desktop cards & transient OSD feedback |
-| **Visualizer** | `cava` (PipeWire) | Real-time audio spectrum analyzer |
-| **Lyrics Engine** | `LRCLIB` (Python) | Synchronized lyrics with local disk caching |
-| **Application Launcher** | `fuzzel` | Minimal Wayland dmenu replacement |
-| **Terminal** | `ghostty` | Fast GPU-accelerated terminal running Fish shell |
-| **Shell & Prompt** | `fish` + `starship` | Modern interactive shell with custom prompt |
-| **System Info** | `fastfetch` | Boxed hardware and software display |
-| **Wallpaper Setter** | `swaybg` + `set-wallpaper` | Fuzzel-driven wallpaper selector with state restore |
-| **Notifications** | `mako` | Clean Wayland notification daemon |
-| **Clipboard** | `wl-clipboard` + `cliphist` | Wayland clipboard manager |
-
-### Optional Components
-| Component | Package | Role |
-|:---|:---|:---|
-| **Lock Screen** | `gtklock` | Wayland lock screen styled to match ARCHNOIR |
-| **Music Streaming** | `spotify` | Desktop music player with MPRIS service |
-| **File Manager** | `nautilus` | GNOME file manager with blur window rules |
-| **Browser** | `brave-bin` | Privacy-focused browser |
-
----
-
-## 📂 Repository Structure
-
-```
-archnoir/
-├── niri/                       # Compositor layout, keybinds, autostart, window rules
-│   ├── config.kdl
-│   ├── keybinds.kdl
-│   ├── window_rules.kdl
-│   ├── basicsettings.kdl
-│   └── autostart.sh
-├── quickshell/                 # ARCHNOIR Monolith HUD & OSDs
-│   ├── shell.qml               # Main shell window declarations
-│   ├── components/             # Reusable UI widgets
-│   │   ├── SpotifyWidget.qml   # Dual-mode music player component
-│   │   ├── LyricsView.qml      # LRCLIB synchronized lyrics list & scrolling
-│   │   ├── CavaSpectrum.qml    # PipeWire spectrum visualizer (mini & 28-bar)
-│   │   ├── GlassPanel.qml      # Smoked glass container
-│   │   ├── HudButton.qml       # Transport button component
-│   │   └── MetricBar.qml       # Telemetry progress bar
-│   ├── services/
-│   │   └── cava.conf           # CAVA PipeWire configuration
-│   └── styles/
-│       └── Theme.qml           # Palette, fonts, and dimensions
-├── fuzzel/
-│   └── fuzzel.ini              # Obsidian terminal launcher theme
-├── ghostty/
-│   └── config                  # Ghostty terminal styling
-├── fish/
-│   ├── config.fish             # Fish shell config & aliases
-│   ├── starship.toml           # Starship prompt configuration
-│   └── conf.d/                 # Modular fish plugins (auto-ls, clock)
-├── fastfetch/
-│   ├── config.jsonc            # Boxed system fetch layout
-│   └── arch.txt                # Custom ASCII art
-├── lockscreen/
-│   ├── config.ini              # Lockscreen configuration
-│   ├── style.css               # Glass lockscreen theme
-│   └── lock.sh                 # Launch wrapper
-├── wallpapers/
-│   └── lucydark.png            # Default wallpaper
-├── scripts/                    # System & HUD helper utilities
-│   ├── archnoir-volume         # PipeWire volume control + OSD trigger
-│   ├── archnoir-brightness     # Backlight control + OSD trigger
-│   ├── archnoir-media          # Spotify MPRIS media controller (play/seek/shuffle/loop)
-│   ├── archnoir-lyrics         # LRCLIB lyrics parser & ambient color extractor
-│   ├── set-wallpaper           # Interactive Fuzzel wallpaper switcher
-│   ├── powermenu               # Shutdown/reboot/lock menu
-│   └── ghostty-fastfetch       # Terminal launch wrapper
-├── packages/
-│   ├── pacman.txt              # Core official Arch dependencies
-│   └── aur.txt                 # Optional AUR enhancements
-├── assets/
-│   └── screenshots/            # Visual documentation
-├── install.sh                  # Interactive idempotent installer with auto-backup
-└── README.md                   # System documentation
-```
-
----
-
-## ⌨️ Keybindings Reference
-
-### Applications & Launchers
-| Keybinding | Action |
-|:---|:---|
-| `Mod + Return` | Open terminal with Fastfetch (`ghostty-fastfetch`) |
-| `Alt + Return` | Open clean Ghostty terminal |
-| `Mod + Space` | Open application launcher (`fuzzel`) |
-| `Mod + P` | Open power menu (`powermenu`) |
-| `F1` | Open wallpaper selector (`set-wallpaper`) |
-| `Mod + S` | Launch Spotify |
-| `Mod + E` | Open file manager (`nautilus`) |
-| `Mod + B` | Open web browser (`brave`) |
-| `Mod + Q` | Close focused window |
-| `Mod + Shift + /` | Show Niri hotkey overlay |
-
-### Navigation & Window Management
-| Keybinding | Action |
-|:---|:---|
-| `Mod + Left` / `Mod + H` | Focus column to the left |
-| `Mod + Right` / `Mod + L` | Focus column to the right |
-| `Mod + Down` / `Mod + J` | Focus window / workspace below |
-| `Mod + Up` / `Mod + K` | Focus window / workspace above |
-| `Mod + Ctrl + Left` / `H` | Move column to the left |
-| `Mod + Ctrl + Right` / `L`| Move column to the right |
-| `Mod + Ctrl + Down` / `J` | Move window down in column |
-| `Mod + Ctrl + Up` / `K`   | Move window up in column |
-| `Mod + O` | Toggle workspace overview |
-| `Mod + Home` / `End` | Focus first / last column |
-| `Mod + Shift + Left` / `Right` | Focus monitor left / right |
-
-### Media & Hardware Controls
-| Keybinding | Action |
-|:---|:---|
-| `XF86AudioRaiseVolume` | Volume Up + Quickshell OSD |
-| `XF86AudioLowerVolume` | Volume Down + Quickshell OSD |
-| `XF86AudioMute` | Toggle Audio Mute + Quickshell OSD |
-| `XF86AudioPlay` | Spotify Play / Pause toggle |
-| `XF86AudioNext` | Spotify Next Track |
-| `XF86AudioPrev` | Spotify Previous Track |
-| `XF86MonBrightnessUp` | Brightness Up + Quickshell OSD |
-| `XF86MonBrightnessDown` | Brightness Down + Quickshell OSD |
-
----
-
-## 🎵 Spotify Cinematic HUD Details
-
-The music card in Quickshell connects directly to Spotify via native MPRIS D-Bus interfaces:
-
-- **Expand to Cinematic Mode**: Click the `⤢` button on the top-right of the Spotify card or click the album artwork. You can also trigger it programmatically via:
-  ```bash
-  qs ipc call archnoir-osd toggleMusicExpand
-  ```
-- **Synchronized Lyrics**: Powered by [LRCLIB](https://lrclib.net/). Lyrics are parsed and cached locally in `~/.cache/archnoir-lyrics/`.
-- **Click to Seek**: Click any line in the lyrics column or anywhere on the seek bar to jump playback immediately.
-- **Dynamic Ambient Glow**: The dominant vibrant color of the album art is extracted on the fly and rendered as a soft ambient halo that gently breathes with the track's bass energy.
-
----
-
-## 🔒 Security & Privacy
-
-This dotfiles repository contains **zero secrets, API keys, private tokens, or generated runtime caches**. All scripts resolve user paths dynamically via `$HOME` and standard XDG specifications.
-
----
-
-## 📜 License
-
-MIT License © [SanjeetAllnight](https://github.com/SanjeetAllnight)
+Maintained by [SanjeetAllnight](https://github.com/SanjeetAllnight). Archnoir configuration is MIT licensed. The [Qylock wrapper](quickshell-lockscreen/LICENSE) and third-party artwork retain their respective licenses.
