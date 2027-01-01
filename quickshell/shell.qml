@@ -14,6 +14,15 @@ Scope {
     }
 
     WallpaperPalette { id: wallpaperTheme }
+    WallpaperGallery { id: gallery; theme: wallpaperTheme }
+    IpcHandler {
+        target: "archnoir-wallpapers"
+        function toggle(directory: string): void {
+            root.pickerScreen = null
+            gallery.toggle(directory)
+        }
+        function count(): int { return gallery.visible ? gallery.files.length : -1 }
+    }
     ControlState { id: controlState }
     ConnectionMenu { id: connections; controls: controlState; theme: wallpaperTheme }
     readonly property int clockTop: 64

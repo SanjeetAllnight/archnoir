@@ -52,7 +52,6 @@ if [ ! -d "$WALLDIR" ]; then
     exit 1
 fi
 
-command -v fuzzel >/dev/null 2>&1 || { echo "fuzzel not found"; exit 1; }
 
 SETTER=$(detect_setter)
 if [ "${1:-}" = "--restore" ]; then
@@ -63,6 +62,9 @@ if [ "${1:-}" = "--restore" ]; then
     exit $?
 fi
 
+if qs ipc -p "$HOME/.config/quickshell/shell.qml" call archnoir-wallpapers toggle "$WALLDIR" 2>/dev/null; then exit 0; fi
+# Fallback for sessions without the Quickshell gallery.
+command -v fuzzel >/dev/null 2>&1 || exit 1
 while true; do
     WALL=$(ls "$WALLDIR" | fuzzel --dmenu --prompt "Wallpaper (ESC to exit) > ")
     [ -z "$WALL" ] && exit 0

@@ -74,6 +74,30 @@ def apply(path):
 
 def main():
     command, *args = sys.argv[1:]
+    if command == "gallery":
+        from PIL import Image
+        images = []
+        for path in sorted(Path(args[0]).absolute().iterdir(), key=lambda p: p.name.casefold()):
+            if path.name.startswith(".") or not path.is_file():
+                continue
+            try:
+                with Image.open(path) as image:
+                    if image.format in {"PNG", "JPEG", "WEBP", "BMP", "GIF"}:
+                        preview = path
+                        if image.format == "WEBP":
+                            import hashlib
+                            cache = Path(os.getenv("XDG_CACHE_HOME") or home / ".cache") / "archnoir/previews"
+                            cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+                            key = hashlib.sha256(os.fsencode(path) + str(path.stat().st_mtime_ns).encode()).hexdigest()
+                            preview = cache / (key + ".png")
+                            if not preview.exists():
+                                image.thumbnail((540, 540))
+                                image.save(preview)
+                        images.append(dict(path=str(path), url=preview.as_uri()))
+            except (OSError, ValueError, Image.DecompressionBombError):
+                continue
+        print(json.dumps(images))
+        return
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "wallpapers.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
