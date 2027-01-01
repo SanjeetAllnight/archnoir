@@ -74,7 +74,6 @@ binds {
     Mod+H     { focus-column-left; }
     Mod+J     { focus-window-down; }
     Mod+K     { focus-window-up; }
-    Mod+L     { focus-column-right; }
     Mod+Ctrl+Left  { move-column-left; }
     Mod+Ctrl+Down  { move-window-down; }
     Mod+Ctrl+Up    { move-window-up; }
@@ -226,7 +225,7 @@ binds {
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
     Mod+P { spawn "/home/sanjeet/.local/bin/powermenu"; }
-    Mod+Alt+L hotkey-overlay-title="Lock Screen (Qylock)" { spawn "/home/sanjeet/.local/bin/qylock"; }
+    Mod+L repeat=false hotkey-overlay-title="Lock Screen (Qylock)" { spawn "/home/sanjeet/.local/bin/qylock"; }
     // Expand the focused column to space not taken up by other fully visible columns.
     // Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }

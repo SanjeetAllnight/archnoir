@@ -47,7 +47,7 @@ cd archnoir
 
 Accept the desktop package prompts. The installer merges files, adjusts home paths, backs up replaced user files under `~/.config/archnoir-backups` and restores the selected wallpaper and recent palettes. Use `--yes` for files only when dependencies are installed. The optional `--sddm` step uses sudo to install all six pixel themes and select Sakura in `/etc/sddm.conf.d/90-qylock.conf`. It replaces matching system theme files. Omit it to configure just the desktop and session locker.
 
-The modified [Qylock](https://github.com/Darkkal44/qylock) wrapper uses the gtklock PAM service. The installer downloads the six theme directories from the revision in `quickshell-lockscreen/UPSTREAM` and verifies each file against `qylock-assets.sha256`. Super+Alt+L locks the session. Super+Alt+R toggles recording on eDP-1. Change the output in `~/.local/bin/lucid-record` for different hardware.
+The modified [Qylock](https://github.com/Darkkal44/qylock) wrapper uses the gtklock PAM service. The installer downloads the six theme directories from the revision in `quickshell-lockscreen/UPSTREAM` and verifies each file against `qylock-assets.sha256`. Super+L locks the session. Super+Alt+R toggles recording on eDP-1. Change the output in `~/.local/bin/lucid-record` for different hardware.
 
 On a fresh machine using SDDM, enable the services and reboot into Niri. Review `system/keyd/katana.conf` for your keyboard before installing the optional hardware mappings.
 
@@ -65,9 +65,9 @@ The desktop installer uses the current packages from Arch and the AUR. The full 
 | `Super + Space` | Launch an application with Fuzzel |
 | `F1` | Choose a wallpaper from `~/Pictures/wallpapers` |
 | `Super + O` | Toggle the workspace overview |
-| `Super + H / L` | Focus the previous or next column |
+| `Super + ← / →` | Focus the previous or next column |
 | `Super + ↑ / ↓` | Switch workspaces |
-| `Super + Alt + L` | Lock with Qylock |
+| `Super + L` | Lock with Qylock |
 | `Super + Alt + R` | Start or stop recording |
 | `Super + Shift + /` | Show the Niri shortcuts overlay |
 
